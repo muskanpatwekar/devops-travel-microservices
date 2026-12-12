@@ -1,4 +1,4 @@
-name: Boutique CI Pipeline
+name: Travel CI Pipeline
 
 on:
   push:
