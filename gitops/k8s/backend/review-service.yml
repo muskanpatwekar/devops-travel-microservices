@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: review-service
-          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/review-service:latest
+          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/review-service:84bebed7cc3a9ef45f89355c166486c1023c54b4
           ports:
             - containerPort: 3004
           env:
