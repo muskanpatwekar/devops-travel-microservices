@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: travel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/frontend-service:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: development
+            - name: PORT
+              value: "3000"
+            - name: AUTH_SERVICE_URL
+              value: http://auth-service:3001
+            - name: DESTINATION_SERVICE_URL
+              value: http://destination-service:3002
+            - name: BOOKING_SERVICE_URL
+              value: http://booking-service:3003
+            - name: REVIEW_SERVICE_URL
+              value: http://review-service:3004
+            - name: WISHLIST_SERVICE_URL
+              value: http://wishlist-service:30054
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: travel-secrets
+                  key: PG_DB_URL
+
+--- 
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: travel
+spec:
+  selector:
+    app: frontend
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: 3000
+  type: ClusterIP

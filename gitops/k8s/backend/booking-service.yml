@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-service
+  namespace: travel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking-service
+  template:
+    metadata:
+      labels:
+        app: booking-service
+    spec:
+      containers:
+        - name: booking-service
+          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/booking-service:latest
+          ports:
+            - containerPort: 3003
+          env:
+            - name: NODE_ENV
+              value: development
+            - name: PORT
+              value: "3003"
+            - name: DESTINATION_SERVICE_URL
+              value: http://destination-service:3002
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: travel-secrets
+                  key: PG_DB_URL
+
+--- 
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-service
+  namespace: travel
+spec:
+  selector:
+    app: booking-service
+  ports:
+    - protocol: TCP
+      port: 3003
+      targetPort: 3003
+  type: ClusterIP

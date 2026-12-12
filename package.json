@@ -1,0 +1,9 @@
+{
+  "name": "travel-microservices",
+  "private": true,
+  "scripts": {
+    "install:all": "for d in frontend backend/*; do (cd $d && npm install); done",
+    "dev": "concurrently -n frontend,auth,dest,book,review,wish \"npm --prefix frontend start\" \"npm --prefix backend/auth-service start\" \"npm --prefix backend/destination-service start\" \"npm --prefix backend/booking-service start\" \"npm --prefix backend/review-service start\" \"npm --prefix backend/wishlist-service start\""
+  },
+  "devDependencies": { "concurrently": "^8.2.2" }
+}

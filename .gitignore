@@ -1,0 +1,28 @@
+node_modules/
+.env
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Kubernetes
+*.kubeconfig
+
+# Docker
+.dockerignore
+
+# Logs
+*.log
+
+# Environment variables
+.env

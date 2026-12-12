@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: destination-service
+  namespace: travel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: destination-service
+  template:
+    metadata:
+      labels:
+        app: destination-service
+    spec:
+      containers:
+        - name: destination-service
+          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/destination-service:latest
+          ports:
+            - containerPort: 3002
+          env:
+            - name: NODE_ENV
+              value: development
+            - name: PORT
+              value: "3002"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: travel-secrets
+                  key: PG_DB_URL
+
+--- 
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: destination-service
+  namespace: travel
+spec:
+  selector:
+    app: destination-service
+  ports:
+    - protocol: TCP
+      port: 3002
+      targetPort: 3002
+  type: ClusterIP

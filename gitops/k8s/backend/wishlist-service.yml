@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wishlist-service
+  namespace: travel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wishlist-service
+  template:
+    metadata:
+      labels:
+        app: wishlist-service
+    spec:
+      containers:
+        - name: wishlist-service
+          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/wishlist:latest
+          ports:
+            - containerPort: 3005
+          env:
+            - name: NODE_ENV
+              value: development
+            - name: PORT
+              value: "3005"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: travel-secrets
+                  key: PG_DB_URL
+
+--- 
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: wishlist-service
+  namespace: travel
+spec:
+  selector:
+    app: wishlist-service
+  ports:
+    - protocol: TCP
+      port: 3005
+      targetPort: 3005
+  type: ClusterIP

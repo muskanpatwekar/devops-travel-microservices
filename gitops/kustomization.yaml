@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: travel
+
+resources:
+  - namespace.yml
+  - secrets.yml
+  - k8s/database/statefulset.yml
+  - k8s/database/service.yml
+  - k8s/backend/auth-service.yml
+  - k8s/backend/destination-service.yml
+  - k8s/backend/booking-service.yml
+  - k8s/backend/review-service.yml
+  - k8s/backend/wishlist-service.yml
+  - k8s/frontend/frontend.yml
+
+configMapGenerator:
+  - name: travel-db-init
+    files:
+      - k8s/database/init.sql
+
+generatorOptions:
+  disableNameSuffixHash: true

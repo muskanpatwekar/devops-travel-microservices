@@ -1,0 +1,159 @@
+services:
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: pg_database
+    environment:
+      POSTGRES_DB: ${PG_DB}
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+    ports:
+      -  "127.0.0.1:5432:5432"
+    volumes:
+      - pg_db:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - travel_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER} -d ${PG_DB}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: travel-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./backend/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - travel_network
+    restart: unless-stopped
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: travel-grafana
+    ports:
+      - "3007:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./backend/grafana/provisioning:/etc/grafana/provisioning
+      - grafana_data:/var/lib/grafana
+    networks:
+      - travel_network
+
+  auth:
+    build:
+      context: ./backend/auth-service/
+    container_name: auth_service
+    environment:
+      DATABASE_URL: ${PG_DB_URL}
+    networks:
+      - travel_network
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  booking:
+    build:
+      context: ./backend/booking-service/
+    container_name: booking_service
+    environment:
+      DATABASE_URL: ${PG_DB_URL}
+      DESTINATION_SERVICE_URL: http://destination_service:3002
+    networks:
+      - travel_network
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+      dest:
+        condition: service_started
+    restart: unless-stopped
+
+  dest:
+    build:
+      context: ./backend/destination-service/
+    container_name: destination_service
+    environment:
+      DATABASE_URL: ${PG_DB_URL}
+    networks:
+      - travel_network
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  review:
+    build:
+      context: ./backend/review-service/
+    container_name: review_service
+    environment:
+      DATABASE_URL: ${PG_DB_URL}
+    networks:
+     - travel_network
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    restart: unless-stopped
+      
+  wishlist:
+    build:
+      context: ./backend/wishlist-service
+    container_name: wishlist_service
+    environment:
+      DATABASE_URL: ${PG_DB_URL}
+    networks:
+      - travel_network
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    restart: unless-stopped    
+   
+  frontend:
+    build:
+      context: ./frontend/
+    container_name: frontend_service
+    environment:
+      AUTH_SERVICE_URL: http://auth_service:3001
+      DESTINATION_SERVICE_URL: http://destination_service:3002
+      BOOKING_SERVICE_URL: http://booking_service:3003
+      REVIEW_SERVICE_URL: http://review_service:3004
+      WISHLIST_SERVICE_URL: http://wishlist_service:3005
+    ports:
+      - 3000:3000
+    networks:
+      - travel_network
+    depends_on:
+      auth:
+        condition: service_started
+      dest:
+        condition: service_started
+      booking:
+        condition: service_started
+      review:
+        condition: service_started
+      wishlist:
+        condition: service_started
+
+volumes:
+  pg_db:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+
+networks:
+  travel_network:
+    driver: bridge
+    

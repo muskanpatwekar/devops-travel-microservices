@@ -1,0 +1,32 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'frontend'
+    static_configs:
+      - targets: ['frontend_service:3000']
+
+  - job_name: 'auth_service'
+    static_configs:
+      - targets: ['auth_service:3001']
+
+  - job_name: 'destination_service'
+    static_configs:
+      - targets: ['destination_service:3002']
+
+  - job_name: 'booking_service'
+    static_configs:
+      - targets: ['booking_service:3003']
+
+  - job_name: 'review_service'
+    static_configs:
+      - targets: ['review_service:3004']
+
+  - job_name: 'wishlist_service'
+    static_configs:
+      - targets: ['wishlist_service:3005']
