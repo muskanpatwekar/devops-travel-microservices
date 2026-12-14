@@ -1,6 +1,7 @@
 name: Travel CI Pipeline
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -95,5 +96,5 @@ jobs:
           git config user.email "github-actions@github.com"
           git add gitops/k8s/
           git diff --staged --quiet || git commit -m "ci: update image tags to ${{ github.sha }}"
-          git pull --rebase orgin main          
-          git push
+          git pull --rebase origin main          
+          git push origin main
