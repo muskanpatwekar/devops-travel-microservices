@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: destination-service
-          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/destination-service:84bebed7cc3a9ef45f89355c166486c1023c54b4
+          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/destination-service:9ea8a7b914f9a5cefd127a71e8f5bc1f2c07436b
           ports:
             - containerPort: 3002
           env:
