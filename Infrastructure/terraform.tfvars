@@ -29,4 +29,4 @@ max_size     = 2
 
 ## ECR
 
-repositories = ["frontend", "auth-service", "booking-service", "destination-service", "review-service", "wishlist-service"]
+repositories = ["frontend", "auth-service", "booking-service", "destination-service", "review-service", "wishlist-service","assistant-service"]

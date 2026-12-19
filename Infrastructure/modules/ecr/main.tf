@@ -14,3 +14,4 @@ resource "aws_ecr_repository" "repos" {
 
   image_tag_mutability = "MUTABLE"
 }
+

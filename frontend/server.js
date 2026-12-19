@@ -11,6 +11,7 @@ const routes = {
   '/api/bookings': process.env.BOOKING_SERVICE_URL || 'http://localhost:3003',
   '/api/reviews': process.env.REVIEW_SERVICE_URL || 'http://localhost:3004',
   '/api/wishlist': process.env.WISHLIST_SERVICE_URL || 'http://localhost:3005',
+  '/api/assistant': process.env.ASSISTANT_SERVICE_URL || 'http://localhost:3006',
 };
 
 // Do not add express.json() before these proxies, or request bodies will be consumed.
