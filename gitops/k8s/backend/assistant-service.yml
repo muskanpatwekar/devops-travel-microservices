@@ -48,7 +48,7 @@ spec:
       serviceAccountName: assistant-sa
       containers:
         - name: assistant-service
-          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/assistant-service:latest
+          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/assistant-service:ae7891c069f15a2f48faf8af04e5045b69043b9e
           ports:
             - containerPort: 3006
           env:

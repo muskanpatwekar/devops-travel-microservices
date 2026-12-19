@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: wishlist-service
-          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/wishlist-service:9ea8a7b914f9a5cefd127a71e8f5bc1f2c07436b
+          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/wishlist-service:ae7891c069f15a2f48faf8af04e5045b69043b9e
           ports:
             - containerPort: 3005
           env:
