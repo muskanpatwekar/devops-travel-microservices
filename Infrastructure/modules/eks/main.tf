@@ -163,39 +163,3 @@ resource "aws_eks_addon" "ebs_csi" {
   ]
 }
 
-data "aws_iam_policy_document" "assistant_assume" {
-  statement {
-    actions = ["sts:AssumeRoleWithWebIdentity"]
-    principals {
-      type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.eks.arn]
-    }
-    condition {
-      test     = "StringEquals"
-      variable = "${replace(aws_eks_cluster.eks.identity[0].oidc[0].issuer, "https://", "")}:sub"
-      values   = ["system:serviceaccount:travel:assistant-sa"]
-    }
-  }
-}
-
-resource "aws_iam_role" "assistant" {
-  name               = "${var.cluster_name}-assistant-irsa"
-  assume_role_policy = data.aws_iam_policy_document.assistant_assume.json
-}
-
-resource "aws_iam_role_policy" "assistant_bedrock" {
-  name = "bedrock-invoke"
-  role = aws_iam_role.assistant.id
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
-      Resource = "*"
-    }]
-  })
-}
-
-output "assistant_role_arn" {
-  value = aws_iam_role.assistant.arn
-}

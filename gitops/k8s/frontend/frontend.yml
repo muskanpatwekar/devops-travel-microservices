@@ -32,9 +32,7 @@ spec:
             - name: REVIEW_SERVICE_URL
               value: http://review-service:3004
             - name: WISHLIST_SERVICE_URL
-              value: http://wishlist-service:30054
-            - name: ASSISTANT_SERVICE_URL
-              value: http://assistant-service:3006
+              value: http://wishlist-service:3005
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
