@@ -1,22 +1,32 @@
+# Name of the GitHub Actions workflow
 name: Travel CI Pipeline
 
+# Define when the workflow should execute
 on:
+  # Allow manual execution from the GitHub Actions tab
   workflow_dispatch:
+
+  # Automatically trigger the workflow when changes are pushed to main
   push:
     branches:
       - main
+    # Run only when backend or frontend files are modified
     paths:
       - 'backend/**'
       - 'frontend/**'
 
+# Define environment variables available to all jobs
 env:
   AWS_REGION: ${{ secrets.AWS_REGION }}
+  # Use the Git commit SHA as a unique Docker image tag
   IMAGE_TAG: ${{ github.sha }}
 
 jobs:
+  # Job 1: Build Docker images for all microservices and push them to Amazon ECR
   build-and-push:
     runs-on: ubuntu-latest
 
+    # Use a matrix strategy to build all services independently
     strategy:
       matrix:
         service:
@@ -28,9 +38,11 @@ jobs:
           - frontend
 
     steps:
+      # Download the repository source code into the GitHub Actions runner
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      # Configure AWS credentials using GitHub repository secrets
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -38,14 +50,17 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
+      # Authenticate Docker with Amazon Elastic Container Registry (ECR)
       - name: Login to Amazon ECR
         run: |
           aws ecr get-login-password --region $AWS_REGION | \
           docker login --username AWS \
           --password-stdin ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.$AWS_REGION.amazonaws.com
-     
+
+      # Build the Docker image using the appropriate service directory
       - name: Build Docker Image
         run: |
+          # Set the build context based on the selected service
           if [ "${{ matrix.service }}" == "frontend" ]; then
             BUILD_PATH="frontend"
           else
@@ -54,47 +69,66 @@ jobs:
 
           echo "Building from $BUILD_PATH"
 
+          # Build the Docker image and tag it with the Git commit SHA
           docker build \
             -t ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.$AWS_REGION.amazonaws.com/${{ matrix.service }}:$IMAGE_TAG \
           $BUILD_PATH
 
-
+      # Push the newly built Docker image to its respective ECR repository
       - name: Push Docker Image
         run: |
           IMAGE_URI=${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/${{ matrix.service }}:${{ github.sha }}
           echo "Pushing $IMAGE_URI"
           docker push $IMAGE_URI
 
+  # Job 2: Update Kubernetes manifests with the newly generated image tags
   update-manifests:
     runs-on: ubuntu-latest
+
+    # Execute this job only after all Docker images have been built and pushed successfully
     needs: build-and-push
+
+    # Grant permission to update files and push changes to the repository
     permissions:
       contents: write
 
     steps:
+      # Checkout the repository with the GitHub Actions token
       - name: Checkout Code
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # Replace existing Docker image tags in Kubernetes manifests
       - name: Update image tags in k8s manifests
         run: |
+          # Capture the latest commit SHA and AWS details
           NEW_TAG=${{ github.sha }}
           ACCOUNT=${{ secrets.AWS_ACCOUNT_ID }}
           REGION=${{ secrets.AWS_REGION }}
 
+          # Update image tags for all backend microservices
           for SERVICE in auth-service booking-service destination-service review-service wishlist-service; do
             MANIFEST="gitops/k8s/backend/${SERVICE}.yml"
             sed -i "s|${ACCOUNT}.dkr.ecr.${REGION}.amazonaws.com/${SERVICE}:.*|${ACCOUNT}.dkr.ecr.${REGION}.amazonaws.com/${SERVICE}:${NEW_TAG}|g" $MANIFEST
           done
 
+          # Update the frontend image tag
           sed -i "s|${ACCOUNT}.dkr.ecr.${REGION}.amazonaws.com/frontend:.*|${ACCOUNT}.dkr.ecr.${REGION}.amazonaws.com/frontend:${NEW_TAG}|g" gitops/k8s/frontend/frontend.yml
 
+      # Commit and push the updated Kubernetes manifests to the main branch
       - name: Commit and push updated manifests
         run: |
+          # Configure Git identity for the GitHub Actions bot
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
+
+          # Stage manifest changes and commit only if changes exist
           git add gitops/k8s/
           git diff --staged --quiet || git commit -m "ci: update image tags to ${{ github.sha }}"
-          git pull --rebase origin main          
+
+          # Rebase on the latest main branch changes before pushing
+          git pull --rebase origin main
+
+          # Push updated Kubernetes manifests to GitHub
           git push origin main

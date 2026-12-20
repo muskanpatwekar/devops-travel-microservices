@@ -1,4 +1,4 @@
-
+# Create the VPC and networking infrastructure
 module "vpc" {
   source = "./modules/vpc"
 
@@ -10,6 +10,7 @@ module "vpc" {
   cluster_name         = var.cluster_name
 }
 
+# Provision the EKS cluster and worker nodes
 module "eks" {
   source = "./modules/eks"
 
@@ -24,16 +25,19 @@ module "eks" {
 
 }
 
+# Create ECR repositories for application microservices
 module "ecr" {
   source = "./modules/ecr"
 
   repositories = var.repositories
 }
 
+# Retrieve authentication token for the EKS cluster
 data "aws_eks_cluster_auth" "eks" {
   name = module.eks.cluster_name
 }
 
+# Configure Kubernetes and Helm providers to connect to EKS
 provider "kubernetes" {
   alias                  = "eks"
   host                   = module.eks.cluster_endpoint
@@ -51,7 +55,7 @@ provider "helm" {
   }
 }
 
-
+# Deploy Argo CD into the EKS cluster using Helm
 module "argocd" {
   source = "./modules/argocd"
 

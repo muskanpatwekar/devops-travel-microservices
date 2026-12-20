@@ -1,5 +1,4 @@
-# EKS Cluster Role
-
+# EKS Cluster IAM Role
 resource "aws_iam_role" "eks_cluster_role" {
   name = "${var.cluster_name}-cluster-role"
 
@@ -20,8 +19,7 @@ resource "aws_iam_role_policy_attachment" "cluster_policy" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
 }
 
-# EKS Cluster
-
+# EKS Cluster Configuration
 resource "aws_eks_cluster" "eks" {
   name     = var.cluster_name
   role_arn = aws_iam_role.eks_cluster_role.arn
@@ -29,10 +27,10 @@ resource "aws_eks_cluster" "eks" {
  access_config {
     authentication_mode = "API_AND_CONFIG_MAP"
       bootstrap_cluster_creator_admin_permissions = true
-    
+
   }
 
-  
+
   vpc_config {
     subnet_ids = concat(var.public_subnet_cidrs, var.private_subnet_cidrs)
     endpoint_public_access  = true
@@ -44,6 +42,7 @@ resource "aws_eks_cluster" "eks" {
   ]
 }
 
+# Configure OIDC provider for IAM Roles for Service Accounts (IRSA)
 data "tls_certificate" "eks" {
   url = aws_eks_cluster.eks.identity[0].oidc[0].issuer
 }
@@ -54,8 +53,7 @@ resource "aws_iam_openid_connect_provider" "eks" {
   url             = aws_eks_cluster.eks.identity[0].oidc[0].issuer
 }
 
-# Node Group Role 
-
+# EKS Worker Node IAM Role
 resource "aws_iam_role" "eks_node_role" {
   name = "${var.cluster_name}-node-role"
 
@@ -71,8 +69,7 @@ resource "aws_iam_role" "eks_node_role" {
   })
 }
 
-# Node Role Policies
-
+# Attach required permissions to worker nodes
 resource "aws_iam_role_policy_attachment" "worker_node_policy" {
   role       = aws_iam_role.eks_node_role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
@@ -88,9 +85,7 @@ resource "aws_iam_role_policy_attachment" "ecr_policy" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
-
-# Node Group
-
+# EKS Managed Node Group
 resource "aws_eks_node_group" "node_group" {
   cluster_name    = aws_eks_cluster.eks.name 
   node_group_name = var.node_group_name
@@ -123,8 +118,7 @@ resource "aws_eks_node_group" "node_group" {
   ]
 }
 
-# EBS Volume and policies for EKS Node Group
-
+# EBS CSI Driver IAM Role and Permissions using IRSA
 data "aws_iam_policy_document" "ebs_csi_assume_role" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -142,7 +136,6 @@ data "aws_iam_policy_document" "ebs_csi_assume_role" {
   }
 }
 
-
 resource "aws_iam_role" "ebs_csi_irsa" {
   name               = "${var.cluster_name}-ebs-csi-irsa"
   assume_role_policy = data.aws_iam_policy_document.ebs_csi_assume_role.json
@@ -153,6 +146,7 @@ resource "aws_iam_role_policy_attachment" "ebs_csi_irsa_policy" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
 }
 
+# Install the EBS CSI Driver as an EKS add-on
 resource "aws_eks_addon" "ebs_csi" {
   cluster_name             = aws_eks_cluster.eks.name
   addon_name               = "aws-ebs-csi-driver"
@@ -162,4 +156,3 @@ resource "aws_eks_addon" "ebs_csi" {
     aws_iam_role_policy_attachment.ebs_csi_irsa_policy
   ]
 }
-

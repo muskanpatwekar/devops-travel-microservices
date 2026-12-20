@@ -23,14 +23,15 @@ spec:
               value: development
             - name: PORT
               value: "3005"
+            # Retrieve database connection details from Kubernetes Secret
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: travel-secrets
                   key: PG_DB_URL
 
---- 
-
+---
+# Internal ClusterIP service for wishlist-service
 apiVersion: v1
 kind: Service
 metadata:

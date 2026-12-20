@@ -1,5 +1,5 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: Deployment # Manages frontend application pods
 metadata:
   name: frontend
   namespace: travel
@@ -24,7 +24,7 @@ spec:
             - name: PORT
               value: "3000"
             - name: AUTH_SERVICE_URL
-              value: http://auth-service:3001
+              value: http://auth-service:3001 # Internal auth service URL
             - name: DESTINATION_SERVICE_URL
               value: http://destination-service:3002
             - name: BOOKING_SERVICE_URL
@@ -37,12 +37,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: travel-secrets
-                  key: PG_DB_URL
+                  key: PG_DB_URL # Database connection string from Secret
 
---- 
+---
 
 apiVersion: v1
-kind: Service
+kind: Service # Exposes the frontend internally within the cluster
 metadata:
   name: frontend
   namespace: travel
@@ -53,4 +53,4 @@ spec:
     - protocol: TCP
       port: 3000
       targetPort: 3000
-  type: ClusterIP
+  type: ClusterIP # Internal cluster access

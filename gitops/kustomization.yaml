@@ -3,6 +3,7 @@ kind: Kustomization
 
 namespace: travel
 
+# Kubernetes resources for the Travel application
 resources:
   - namespace.yml
   - secrets.yml
@@ -15,10 +16,12 @@ resources:
   - k8s/backend/wishlist-service.yml
   - k8s/frontend/frontend.yml
 
+# Generate ConfigMap from the database initialization script
 configMapGenerator:
   - name: travel-db-init
     files:
       - k8s/database/init.sql
 
+# Keep the generated ConfigMap name consistent
 generatorOptions:
   disableNameSuffixHash: true

@@ -1,3 +1,4 @@
+# Create namespaces for Argo CD and monitoring tools
 resource "kubernetes_namespace_v1" "argocd" {
   metadata {
     name = "argocd"
@@ -10,6 +11,7 @@ resource "kubernetes_namespace_v1" "monitoring" {
   }
 }
 
+# Define required Terraform providers
 terraform {
   required_providers {
     kubernetes = {
@@ -21,7 +23,7 @@ terraform {
   }
 }
 
-
+# Install Argo CD using the official Helm chart
 resource "helm_release" "argocd" {
   name       = "argocd"
   namespace  = kubernetes_namespace_v1.argocd.metadata[0].name
@@ -47,6 +49,7 @@ resource "helm_release" "argocd" {
   ]
 }
 
+# Install Prometheus, Grafana and Alertmanager using Helm
 resource "helm_release" "monitoring" {
   name       = "kube-prometheus-stack"
   namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name

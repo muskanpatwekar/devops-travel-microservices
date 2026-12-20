@@ -1,5 +1,5 @@
 apiVersion: apps/v1
-kind: StatefulSet
+kind: StatefulSet # Manages PostgreSQL with persistent identity and storage
 metadata:
   name: postgres
   namespace: travel
@@ -18,7 +18,7 @@ spec:
         - name: postgres
           image: postgres:15-alpine
           ports:
-            - containerPort: 5432
+            - containerPort: 5432 # PostgreSQL default port
           env:
             - name: POSTGRES_DB
               valueFrom:
@@ -39,9 +39,9 @@ spec:
               value: /var/lib/postgresql/data/pgdata
           volumeMounts:
             - name: postgres-data
-              mountPath: /var/lib/postgresql/data
+              mountPath: /var/lib/postgresql/data # Persistent database storage
             - name: init-sql
-              mountPath: /docker-entrypoint-initdb.d
+              mountPath: /docker-entrypoint-initdb.d # Database initialization scripts
           readinessProbe:
             exec:
               command:
@@ -64,7 +64,7 @@ spec:
       spec:
         accessModes:
           - ReadWriteOnce
-        storageClassName: gp2
+        storageClassName: gp2 # AWS EBS storage class
         resources:
           requests:
-            storage: 10Gi
+            storage: 10Gi # Persistent volume size

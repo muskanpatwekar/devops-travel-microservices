@@ -1,19 +1,29 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
+
 metadata:
   name: travel
   namespace: argocd
+
 spec:
   project: default
+
+  # Git repository containing the Kubernetes manifests
   source:
     repoURL: 'https://github.com/muskanpatwekar/devops-travel-microservices.git'
     targetRevision: main
     path: gitops
+
+  # Deploy application resources to the in-cluster Kubernetes namespace
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: travel
+
+  # Manual sync: deployments require approval through the Argo CD UI or CLI
   syncPolicy: {}
+
+  # Enable automated deployment and drift correction when required
   # syncPolicy:
   #   automated:
-  #     prune: true
-  #     selfHeal: true
+  #     prune: true       # Delete resources removed from Git
+  #     selfHeal: true    # Reconcile manual cluster changes with Git
