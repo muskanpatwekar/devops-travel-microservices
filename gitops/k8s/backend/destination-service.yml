@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: destination-service
-          image: 654654345632.dkr.ecr.us-east-1.amazonaws.com/destination-service:ee6429d61db87e861b1c637d9ff2aebf0f0ceb73
+          image: <AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/destination-service:ee6429d61db87e861b1c637d9ff2aebf0f0ceb73
           ports:
             - containerPort: 3002
           env:

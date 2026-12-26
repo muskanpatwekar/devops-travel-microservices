@@ -551,7 +551,6 @@ Verify:
 ```bash
 kubectl get deployments -n travel
 ```
-(Screenshots/delete-auth-service-deployment.png)
 The Auth Service deployment should be recreated and return to a healthy state.
 
 <!-- ADD IMAGE: argocd-drift-detection.png -->
